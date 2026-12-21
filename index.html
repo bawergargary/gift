@@ -2,184 +2,535 @@
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سالا نوو پیرۆز — Lavin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 — For Lavin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #241438, #0c0714 70%);
-      color: #f6f2ff;
-      font-family: system-ui, -apple-system, sans-serif;
+    :root {
+      --bg: #07070c;
+      --gold: #d9b87a;
+      --gold-soft: rgba(217, 184, 122, 0.25);
+      --gold-glow: rgba(217, 184, 122, 0.45);
+      --text: #f3f0ea;
+      --muted: rgba(243, 240, 234, 0.58);
+      --glass: rgba(255, 255, 255, 0.035);
+      --border: rgba(217, 184, 122, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Arabic', system-ui, sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      width: 65vw;
+      height: 65vw;
+      max-width: 600px;
+      max-height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217,184,122,0.09) 0%, rgba(120,82,169,0.04) 40%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(20px);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      overflow-x: hidden;
+      padding: 24px;
     }
-    .phone {
-      width: 100%;
-      max-width: 390px;
-      min-height: 680px;
-      background: #140d1f;
-      border-radius: 36px;
-      border: 2px solid rgba(255,255,255,0.12);
-      box-shadow: 0 25px 70px rgba(0,0,0,0.65);
-      padding: 22px 18px;
+
+    .scene {
+      position: absolute;
+      inset: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.85s cubic-bezier(.22,1,.36,1), transform 0.85s cubic-bezier(.22,1,.36,1), visibility 0.85s;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Scene 1: Minimal Editorial Intro */
+    .eyebrow {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 0.35em;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+      opacity: 0.9;
+    }
+
+    .year-display {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(54px, 14vw, 92px);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 14px;
+      text-shadow: 0 0 40px rgba(217,184,122,0.18);
+    }
+
+    .intro-sub {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 42px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .intro-sub span {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .luxury-btn {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 13px 34px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
       position: relative;
       overflow: hidden;
-    }
-    .screen { display: none; flex-direction: column; gap: 14px; height: 100%; justify-content: center; }
-    .screen.active { display: flex; animation: fadeIn 0.45s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    .chat-bubble {
-      background: #281c3a;
-      padding: 12px 15px;
-      border-radius: 18px;
-      max-width: 82%;
-      font-size: 15px;
-      line-height: 1.5;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-    .chat-bubble.link-box {
-      background: #3a2359;
-      cursor: pointer;
-      text-align: center;
-      border: 1px solid #c084fc;
-    }
-    .btn {
-      background: linear-gradient(135deg, #c084fc, #f472b6);
-      color: #12091d;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 20px;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-      margin-top: 14px;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(8px);
     }
 
-    .envelope-wrap { text-align: center; }
+    .luxury-btn:hover, .luxury-btn:active {
+      background: rgba(217, 184, 122, 0.12);
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(217,184,122,0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Scene 2: Realistic Minimal Envelope */
+    .hint {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .envelope-container {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
     .envelope {
-      width: 250px;
-      height: 165px;
-      margin: 0 auto 18px;
-      background: linear-gradient(160deg, #f8e8f0, #ead4e2);
-      border-radius: 14px;
+      width: 300px;
+      height: 196px;
       position: relative;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      background: linear-gradient(145deg, #16151f 0%, #0e0d14 100%);
+      border: 1px solid rgba(217,184,122,0.28);
+      border-radius: 6px;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 24px;
+      transition: transform 0.5s ease;
+    }
+
+    .envelope:hover { transform: translateY(-4px); }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: linear-gradient(180deg, #1d1b28 0%, #12111a 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 0.9s cubic-bezier(.4,0,.2,1);
+      border-bottom: 1px solid rgba(217,184,122,0.2);
+      z-index: 3;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -58%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e6cb93, #b58d46 70%, #7d5d25 100%);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6), 0 0 20px rgba(217,184,122,0.25), inset 0 2px 4px rgba(255,255,255,0.4);
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #161108;
+      z-index: 4;
+      transition: opacity 0.4s ease, transform 0.5s ease;
     }
-    .seal {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: #d96b94;
-      color: #fff;
-      font-weight: 800;
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -58%) scale(1.25);
+    }
+
+    .envelope-to {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
       font-size: 22px;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      z-index: 2;
+    }
+
+    /* Scene 3: Editorial Letter Card */
+    .letter-wrapper {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 28px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 35px 90px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    .letter-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .letter-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .letter-date {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .letter-body {
+      font-size: 15.5px;
+      font-weight: 300;
+      line-height: 2.05;
+      color: rgba(243,240,234,0.92);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .letter-body p {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .letter-body p.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .signature {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+    }
+
+    /* Scene 4: Cosmic Constellation Reveal */
+    .final-box {
+      text-align: center;
+      max-width: 420px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .orbital-ring {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(217,184,122,0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 16px rgba(217,107,148,0.5);
+      position: relative;
+      animation: rotateSlow 22s linear infinite;
     }
-    .recipient { color: #5b3a4d; font-size: 18px; font-weight: 700; margin-top: 8px; }
 
-    .letter-card {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 24px;
-      padding: 22px 18px;
-      line-height: 1.9;
-      font-size: 15.5px;
-      backdrop-filter: blur(10px);
-    }
-    .sig { margin-top: 14px; text-align: left; color: #f9a8d4; font-weight: 700; }
-
-    .galaxy-wrap { text-align: center; gap: 18px; }
-    .galaxy {
-      width: 220px;
-      height: 220px;
-      margin: 0 auto;
+    .orbital-ring::before {
+      content: '';
+      position: absolute;
+      inset: 14px;
       border-radius: 50%;
-      background:
-        radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(244,114,182,0.55) 22%, rgba(139,92,246,0.28) 52%, transparent 72%),
-        repeating-conic-gradient(from 0deg, rgba(255,255,255,0.18) 0deg 12deg, transparent 12deg 28deg);
-      animation: spin 10s linear infinite;
-      cursor: pointer;
-      box-shadow: 0 0 50px rgba(192,132,252,0.45);
+      border: 1px dashed rgba(217,184,122,0.18);
     }
-    .galaxy.burst { animation: spin 1.2s ease-in-out forwards; }
-    @keyframes spin { from { transform: rotate(0deg) scale(1); } to { transform: rotate(720deg) scale(1.08); } }
-    .final-msg { display: none; flex-direction: column; gap: 10px; }
-    .final-msg.show { display: flex; animation: fadeIn 0.8s ease; }
-    .final-name { font-size: 32px; font-weight: 800; color: #f9a8d4; }
+
+    .orbital-dot {
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+    }
+
+    .final-name-inner {
+      animation: rotateReverse 22s linear infinite;
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-style: italic;
+      color: var(--text);
+      text-shadow: 0 0 35px rgba(217,184,122,0.38);
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes rotateReverse { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+    .final-line {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.9;
+      color: rgba(243,240,234,0.92);
+      margin-bottom: 12px;
+    }
+
+    .final-sub {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      opacity: 0.85;
+      margin-top: 20px;
+    }
+
+    .replay-btn {
+      margin-top: 34px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+
+    .replay-btn:hover { color: var(--gold); }
   </style>
 </head>
 <body>
-  <div class="phone">
-    <!-- 1. Chat -->
-    <div class="screen active" id="s1">
-      <div class="chat-bubble">سلاڤ Lavin ✨</div>
-      <div class="chat-bubble">سالا نوو ل تە پیرۆز بیت 🎆</div>
-      <div class="chat-bubble">من دیاریەکە بچووک بۆ تە چێکریە</div>
-      <div class="chat-bubble link-box" onclick="go('s2')">
-        🎁 ڤەکە / Open<br />
-        <small style="opacity:.8">newyear.for/lavin</small>
-      </div>
-    </div>
+  <canvas id="starfield"></canvas>
+  <div class="ambient-glow"></div>
 
-    <!-- 2. Envelope -->
-    <div class="screen envelope-wrap" id="s2">
-      <p style="opacity:.85; margin-bottom:10px;">پەنجەی ل سەر بدە دا ڤەبیت</p>
-      <div class="envelope" onclick="go('s3')">
-        <div class="seal">L</div>
-      </div>
-      <div class="recipient">Lavin</div>
-    </div>
+  <main class="stage">
+    <!-- Scene 1: Intro -->
+    <section class="scene active" id="scene1">
+      <div class="eyebrow">A NEW CHAPTER</div>
+      <div class="year-display">2027</div>
+      <p class="intro-sub">
+        سالا نوو ل تە پیرۆز بیت<br />
+        بۆ <span>Lavin</span>
+      </p>
+      <button class="luxury-btn" onclick="goTo('scene2')">نامێ ڤەکە</button>
+    </section>
 
-    <!-- 3. Letter -->
-    <div class="screen" id="s3">
-      <div class="letter-card">
-        <p><strong>سالا نوو پیرۆز، Lavin ❤️</strong></p><br />
-        <p>ئەز هەردەم هزر دکەم کا چ دیاریەکێ بۆ تە بینم، پاشی تێگەهشتم چ تشت نینە هێندەی بوونا تە د ژیانا من دا جوان بیت.</p><br />
-        <p>تو ئەو کەسی کو رۆژێن ئاسایی دکەیە یادگاری، پێکەنینا تە هەمی ماندیبوونێ دبەت، و دگەل تە هەر جهەکێ ببیتە مال.</p><br />
-        <p>د ڤێ سالا نوو دا هیڤیدارم هەمی خۆشی د رێکا تە دا بن... و هەر تشتەکێ جوان د ژیانا من دا، ب ناڤێ تە ڤە گرێدایی یە ✨</p>
-        <div class="sig">— BKG</div>
+    <!-- Scene 2: Envelope -->
+    <section class="scene" id="scene2">
+      <p class="hint">پەنجەی ل سەر مۆهرێ بدە دا ڤەبیت</p>
+      <div class="envelope-container" onclick="openEnvelope()">
+        <div class="envelope" id="envelope">
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">L</div>
+          <div class="envelope-to">Lavin</div>
+        </div>
       </div>
-      <button class="btn" onclick="go('s4')">بەرەڤ ئەسمانی 🌌</button>
-    </div>
+    </section>
 
-    <!-- 4. Galaxy (No photo) -->
-    <div class="screen galaxy-wrap" id="s4">
-      <p style="opacity:.85;">پەنجەی ل گەردوونی بدە</p>
-      <div class="galaxy" id="galaxy" onclick="reveal()"></div>
-      <div class="final-msg" id="finalMsg">
-        <div class="final-name">Lavin</div>
-        <div style="font-size:18px;">د هەمی سالان دا، تۆ جوانترین هەلبژارتنا منی ✨</div>
-        <div style="font-size:14px; opacity:.75; margin-top:4px;">— BKG</div>
+    <!-- Scene 3: Letter -->
+    <section class="scene" id="scene3">
+      <article class="letter-wrapper">
+        <div class="letter-header">
+          <div class="letter-title">سالا نوو پیرۆز، Lavin</div>
+          <div class="letter-date">01 · 01 · 2027</div>
+        </div>
+
+        <div class="letter-body" id="letterBody">
+          <p>ئەز هەردەم هزر دکەم کا چ دیاریەکێ بۆ تە بینم، پاشی تێگەهشتم چ تشت نینە هێندەی بوونا تە د ژیانا من دا جوان بیت.</p>
+          <p>تو ئەو کەسی کو رۆژێن ئاسایی دکەیە یادگاری، پێکەنینا تە هەمی ماندیبوونێ دبەت، و دگەل تە هەر جهەکێ ببیتە مال.</p>
+          <p>د ڤێ سالا نوو دا هیڤیدارم هەمی خۆشی و تشتێن جوان د رێکا تە دا بن… و راستیا وێ، هەر تشتەکێ جوان د ژیانا من دا ب ناڤێ تە ڤە گرێدایی یە.</p>
+        </div>
+
+        <div class="letter-footer">
+          <div class="signature">BKG</div>
+          <button class="luxury-btn" style="padding: 9px 22px; font-size: 13px;" onclick="goTo('scene4')">دوماهی</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Scene 4: Final Cosmic -->
+    <section class="scene" id="scene4">
+      <div class="final-box">
+        <div class="orbital-ring">
+          <div class="orbital-dot"></div>
+          <div class="final-name-inner">Lavin</div>
+        </div>
+        <p class="final-line">د هەمی سالان دا، تۆ جوانترین تشتێ ژیانا منی</p>
+        <div class="final-sub">HAPPY NEW YEAR · 2027 · BKG</div>
+        <button class="replay-btn" onclick="replay()">دووبارە بینە</button>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    function go(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+    // Subtle Animated Starfield
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.min(130, Math.floor((canvas.width * canvas.height) / 9000)) }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.3 + 0.2,
+        a: Math.random() * 0.7 + 0.15,
+        speed: Math.random() * 0.008 + 0.002,
+        phase: Math.random() * Math.PI * 2,
+        gold: Math.random() > 0.72
+      }));
     }
-    function reveal() {
-      const g = document.getElementById('galaxy');
-      g.classList.add('burst');
-      setTimeout(() => {
-        document.getElementById('finalMsg').classList.add('show');
-      }, 900);
+
+    function drawStars(t) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        const twinkle = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.gold
+          ? `rgba(217, 184, 122, ${s.a * twinkle})`
+          : `rgba(243, 240, 234, ${s.a * twinkle})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(drawStars);
+
+    // Scene Navigation
+    function goTo(id) {
+      document.querySelectorAll('.scene').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(id);
+      target.classList.add('active');
+
+      if (id === 'scene3') {
+        const paras = document.querySelectorAll('#letterBody p');
+        paras.forEach((p, idx) => {
+          p.classList.remove('show');
+          setTimeout(() => p.classList.add('show'), 350 + idx * 650);
+        });
+      }
+    }
+
+    function openEnvelope() {
+      const env = document.getElementById('envelope');
+      if (env.classList.contains('open')) return;
+      env.classList.add('open');
+      setTimeout(() => goTo('scene3'), 950);
+    }
+
+    function replay() {
+      document.getElementById('envelope').classList.remove('open');
+      goTo('scene1');
     }
   </script>
 </body>
