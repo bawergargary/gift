@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027 — For Lavin</title>
+  <title>2027 — Lavin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07070c;
-      --gold: #d9b87a;
-      --gold-soft: rgba(217, 184, 122, 0.25);
-      --gold-glow: rgba(217, 184, 122, 0.45);
-      --text: #f3f0ea;
-      --muted: rgba(243, 240, 234, 0.58);
-      --glass: rgba(255, 255, 255, 0.035);
-      --border: rgba(217, 184, 122, 0.18);
+      --bg: #050508;
+      --panel: rgba(15, 14, 22, 0.78);
+      --gold: #e2c285;
+      --gold-soft: rgba(226, 194, 133, 0.24);
+      --ink: #f5f2ec;
+      --muted: rgba(245, 242, 236, 0.62);
+      --line: rgba(226, 194, 133, 0.16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -25,330 +24,414 @@
       width: 100%;
       height: 100%;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       font-family: 'Noto Sans Arabic', system-ui, sans-serif;
       overflow: hidden;
-      position: relative;
     }
 
-    #starfield {
+    #sky {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
-      pointer-events: none;
     }
 
-    .ambient-glow {
+    .vignette {
       position: fixed;
-      width: 65vw;
-      height: 65vw;
-      max-width: 600px;
-      max-height: 600px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(217,184,122,0.09) 0%, rgba(120,82,169,0.04) 40%, transparent 70%);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 0;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 72% 52% at 50% 45%, rgba(226, 194, 133, 0.06), transparent 70%),
+        radial-gradient(circle at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.82) 100%);
       pointer-events: none;
-      filter: blur(20px);
+      z-index: 1;
     }
+
+    .frame {
+      position: fixed;
+      inset: 14px;
+      border: 1px solid rgba(226, 194, 133, 0.08);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hud {
+      position: fixed;
+      top: 26px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 12;
+    }
+
+    .chapters {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chapters button {
+      width: 24px;
+      height: 3px;
+      border: none;
+      background: rgba(245, 242, 236, 0.18);
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    .chapters button.active {
+      width: 40px;
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(226, 194, 133, 0.5);
+    }
+
+    .hud-actions { display: flex; gap: 8px; }
+
+    .pill-btn {
+      background: rgba(12, 11, 18, 0.72);
+      border: 1px solid var(--line);
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: 0.3s ease;
+    }
+
+    .pill-btn:hover { border-color: var(--gold); }
 
     .stage {
       position: relative;
-      z-index: 2;
+      z-index: 4;
       width: 100%;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
     }
 
-    .scene {
+    .view {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 22px;
+      padding: 74px 22px 36px;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(18px) scale(0.985);
-      transition: opacity 0.85s cubic-bezier(.22,1,.36,1), transform 0.85s cubic-bezier(.22,1,.36,1), visibility 0.85s;
+      transform: translateY(18px);
+      transition: opacity 0.85s cubic-bezier(.19,1,.22,1), transform 0.85s cubic-bezier(.19,1,.22,1), visibility 0.85s;
+      overflow-y: auto;
     }
 
-    .scene.active {
+    .view.active {
       opacity: 1;
       visibility: visible;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
-    /* Scene 1: Minimal Editorial Intro */
-    .eyebrow {
-      font-family: 'Playfair Display', serif;
-      letter-spacing: 0.35em;
-      font-size: 11px;
-      text-transform: uppercase;
+    .kicker {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 12px;
+      letter-spacing: 0.36em;
       color: var(--gold);
-      margin-bottom: 18px;
-      opacity: 0.9;
-    }
-
-    .year-display {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(54px, 14vw, 92px);
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      color: var(--text);
-      line-height: 1;
       margin-bottom: 14px;
-      text-shadow: 0 0 40px rgba(217,184,122,0.18);
     }
 
-    .intro-sub {
+    .year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(64px, 16vw, 110px);
+      line-height: 0.95;
+      color: var(--ink);
+      text-shadow: 0 0 55px rgba(226, 194, 133, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .lead {
+      text-align: center;
       font-size: 15px;
       font-weight: 300;
+      line-height: 1.9;
       color: var(--muted);
-      margin-bottom: 42px;
-      text-align: center;
-      line-height: 1.8;
+      margin-bottom: 24px;
     }
 
-    .intro-sub span {
-      font-family: 'Playfair Display', serif;
+    .lead em {
+      font-family: 'Cormorant Garamond', serif;
       font-style: italic;
+      font-size: 22px;
       color: var(--gold);
-      font-size: 18px;
     }
 
-    .luxury-btn {
-      background: transparent;
+    .clock-strip {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 30px;
+      direction: ltr;
+    }
+
+    .clock-box {
+      min-width: 66px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .clock-box strong {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
       color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 13px 34px;
-      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .clock-box span {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, rgba(226, 194, 133, 0.16), rgba(226, 194, 133, 0.04));
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
       font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
+      padding: 12px 34px;
+      border-radius: 999px;
       cursor: pointer;
-      position: relative;
-      overflow: hidden;
       transition: all 0.4s ease;
-      backdrop-filter: blur(8px);
     }
 
-    .luxury-btn:hover, .luxury-btn:active {
-      background: rgba(217, 184, 122, 0.12);
+    .gold-btn:hover {
       border-color: var(--gold);
-      box-shadow: 0 0 28px rgba(217,184,122,0.22);
-      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(226, 194, 133, 0.22);
     }
 
-    /* Scene 2: Realistic Minimal Envelope */
-    .hint {
-      font-size: 13px;
-      font-weight: 300;
-      color: var(--muted);
-      margin-bottom: 28px;
-      letter-spacing: 0.02em;
-    }
+    /* Envelope */
+    .env-wrap { perspective: 1200px; cursor: pointer; margin-top: 10px; }
 
-    .envelope-container {
-      perspective: 1000px;
-      cursor: pointer;
-    }
-
-    .envelope {
-      width: 300px;
-      height: 196px;
+    .env {
+      width: 312px;
+      height: 204px;
       position: relative;
-      background: linear-gradient(145deg, #16151f 0%, #0e0d14 100%);
-      border: 1px solid rgba(217,184,122,0.28);
+      background: linear-gradient(160deg, #171622 0%, #0b0a11 100%);
+      border: 1px solid rgba(226, 194, 133, 0.3);
       border-radius: 6px;
-      box-shadow: 0 30px 70px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.06);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85);
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
+      align-items: flex-end;
+      justify-content: center;
       padding-bottom: 24px;
-      transition: transform 0.5s ease;
+      transition: transform 0.45s ease;
     }
 
-    .envelope:hover { transform: translateY(-4px); }
+    .env:hover { transform: translateY(-4px); }
 
-    .envelope-flap {
+    .env-flap {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      height: 55%;
-      background: linear-gradient(180deg, #1d1b28 0%, #12111a 100%);
+      height: 56%;
+      background: linear-gradient(180deg, #1f1d2c 0%, #100f18 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top;
-      transition: transform 0.9s cubic-bezier(.4,0,.2,1);
-      border-bottom: 1px solid rgba(217,184,122,0.2);
+      transition: transform 0.9s cubic-bezier(.4, 0, .2, 1);
+      border-bottom: 1px solid rgba(226, 194, 133, 0.22);
       z-index: 3;
     }
 
-    .envelope.open .envelope-flap {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
+    .env.open .env-flap { transform: rotateX(180deg); z-index: 1; }
 
-    .wax-seal {
+    .seal {
       position: absolute;
-      top: 50%;
+      top: 52%;
       left: 50%;
       transform: translate(-50%, -58%);
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #e6cb93, #b58d46 70%, #7d5d25 100%);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6), 0 0 20px rgba(217,184,122,0.25), inset 0 2px 4px rgba(255,255,255,0.4);
+      background: radial-gradient(circle at 30% 28%, #edd49f, #b99147 68%, #6d511f 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Playfair Display', serif;
-      font-size: 24px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 26px;
       font-weight: 600;
-      color: #161108;
+      color: #140f07;
       z-index: 4;
       transition: opacity 0.4s ease, transform 0.5s ease;
     }
 
-    .envelope.open .wax-seal {
-      opacity: 0;
-      transform: translate(-50%, -58%) scale(1.25);
-    }
+    .env.open .seal { opacity: 0; transform: translate(-50%, -58%) scale(1.25); }
 
-    .envelope-to {
-      font-family: 'Playfair Display', serif;
+    .env-name {
+      font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      font-size: 22px;
+      font-size: 24px;
       color: var(--gold);
-      letter-spacing: 0.06em;
       z-index: 2;
     }
 
-    /* Scene 3: Editorial Letter Card */
-    .letter-wrapper {
+    /* Letter + Voice Wave */
+    .card {
       width: 100%;
-      max-width: 440px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px 28px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 35px 90px rgba(0,0,0,0.6);
-      position: relative;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px 24px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 36px 95px rgba(0, 0, 0, 0.78);
     }
 
-    .letter-wrapper::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    }
-
-    .letter-header {
+    .wave-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(226, 194, 133, 0.14);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    .letter-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--gold);
+    .bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      flex: 1;
     }
 
-    .letter-date {
-      font-family: 'Playfair Display', serif;
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
+    .bars i {
+      display: block;
+      width: 3px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      opacity: 0.55;
+      transition: height 0.2s ease;
     }
 
-    .letter-body {
-      font-size: 15.5px;
-      font-weight: 300;
-      line-height: 2.05;
-      color: rgba(243,240,234,0.92);
+    .bars.live i { animation: wave 1.1s ease-in-out infinite; opacity: 1; }
+    .bars i:nth-child(2n) { animation-delay: 0.15s; }
+    .bars i:nth-child(3n) { animation-delay: 0.3s; }
+    .bars i:nth-child(5n) { animation-delay: 0.45s; }
+
+    @keyframes wave {
+      0%, 100% { height: 5px; }
+      50% { height: 23px; }
+    }
+
+    .card-copy {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
+      font-size: 14.8px;
+      font-weight: 300;
+      line-height: 2.02;
     }
 
-    .letter-body p {
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-
-    .letter-body p.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .letter-footer {
-      margin-top: 26px;
+    .card-foot {
+      margin-top: 22px;
       padding-top: 16px;
-      border-top: 1px solid rgba(255,255,255,0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .signature {
-      font-family: 'Playfair Display', serif;
-      font-size: 17px;
-      letter-spacing: 0.22em;
+    .sign {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-style: italic;
+      letter-spacing: 0.14em;
       color: var(--gold);
     }
 
-    /* Scene 4: Cosmic Constellation Reveal */
-    .final-box {
-      text-align: center;
-      max-width: 420px;
-      position: relative;
-      z-index: 3;
+    /* Flip Cards */
+    .cards-grid {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
     }
 
-    .orbital-ring {
-      width: 210px;
-      height: 210px;
-      margin: 0 auto 30px;
+    .flip {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      min-height: 112px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(.22,1,.36,1);
+    }
+
+    .flip.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      border-color: rgba(226, 194, 133, 0.36);
+    }
+
+    .face small {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .face p { font-size: 14px; line-height: 1.85; color: var(--ink); font-weight: 300; }
+
+    /* Final Constellation */
+    .final { text-align: center; max-width: 460px; }
+
+    .halo {
+      width: 204px;
+      height: 204px;
+      margin: 0 auto 24px;
       border-radius: 50%;
-      border: 1px solid rgba(217,184,122,0.22);
+      border: 1px solid rgba(226, 194, 133, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      animation: rotateSlow 22s linear infinite;
+      animation: orbit 26s linear infinite;
     }
 
-    .orbital-ring::before {
-      content: '';
-      position: absolute;
-      inset: 14px;
-      border-radius: 50%;
-      border: 1px dashed rgba(217,184,122,0.18);
-    }
-
-    .orbital-dot {
+    .halo-dot {
       position: absolute;
       top: -3px;
       left: 50%;
@@ -357,180 +440,306 @@
       height: 6px;
       border-radius: 50%;
       background: var(--gold);
-      box-shadow: 0 0 14px var(--gold);
+      box-shadow: 0 0 16px var(--gold);
     }
 
-    .final-name-inner {
-      animation: rotateReverse 22s linear infinite;
-      font-family: 'Playfair Display', serif;
-      font-size: 42px;
+    .halo-name {
+      animation: counterOrbit 26s linear infinite;
+      font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      color: var(--text);
-      text-shadow: 0 0 35px rgba(217,184,122,0.38);
-      letter-spacing: 0.04em;
+      font-size: 44px;
+      color: var(--ink);
     }
 
-    @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes rotateReverse { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+    @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes counterOrbit { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 
-    .final-line {
-      font-size: 18px;
-      font-weight: 400;
-      line-height: 1.9;
-      color: rgba(243,240,234,0.92);
-      margin-bottom: 12px;
+    .secrets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0 22px;
     }
 
-    .final-sub {
-      font-family: 'Playfair Display', serif;
-      font-size: 13px;
-      letter-spacing: 0.25em;
-      color: var(--gold);
-      opacity: 0.85;
-      margin-top: 20px;
-    }
-
-    .replay-btn {
-      margin-top: 34px;
-      background: none;
-      border: none;
+    .secret-chip {
+      background: var(--panel);
+      border: 1px solid var(--line);
       color: var(--muted);
-      font-family: inherit;
-      font-size: 12px;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      letter-spacing: 0.05em;
-      transition: color 0.3s;
+      transition: 0.3s ease;
     }
 
-    .replay-btn:hover { color: var(--gold); }
+    .secret-chip.open {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
   </style>
 </head>
 <body>
-  <canvas id="starfield"></canvas>
-  <div class="ambient-glow"></div>
+  <canvas id="sky"></canvas>
+  <div class="vignette"></div>
+  <div class="frame"></div>
+
+  <header class="hud">
+    <div class="chapters" id="chapters">
+      <button class="active" onclick="go('v1')" aria-label="1"></button>
+      <button onclick="go('v2')" aria-label="2"></button>
+      <button onclick="go('v3')" aria-label="3"></button>
+      <button onclick="go('v4')" aria-label="4"></button>
+      <button onclick="go('v5')" aria-label="5"></button>
+    </div>
+    <div class="hud-actions">
+      <button class="pill-btn" id="soundBtn" onclick="toggleSound()">SOUND: OFF</button>
+    </div>
+  </header>
 
   <main class="stage">
-    <!-- Scene 1: Intro -->
-    <section class="scene active" id="scene1">
-      <div class="eyebrow">A NEW CHAPTER</div>
-      <div class="year-display">2027</div>
-      <p class="intro-sub">
-        سالا نوو ل تە پیرۆز بیت<br />
-        بۆ <span>Lavin</span>
-      </p>
-      <button class="luxury-btn" onclick="goTo('scene2')">نامێ ڤەکە</button>
+    <!-- 1: Intro + Countdown -->
+    <section class="view active" id="v1">
+      <div class="kicker">FIVE CHAPTERS · 2027</div>
+      <div class="year">2027</div>
+      <p class="lead">سالا نوو ل تە پیرۆز بیت<br />بۆ <em>Lavin</em></p>
+
+      <div class="clock-strip" id="clock">
+        <div class="clock-box"><strong id="d">00</strong><span>DAYS</span></div>
+        <div class="clock-box"><strong id="h">00</strong><span>HRS</span></div>
+        <div class="clock-box"><strong id="m">00</strong><span>MIN</span></div>
+        <div class="clock-box"><strong id="s">00</strong><span>SEC</span></div>
+      </div>
+
+      <button class="gold-btn" onclick="go('v2')">دەستپێبکە</button>
     </section>
 
-    <!-- Scene 2: Envelope -->
-    <section class="scene" id="scene2">
-      <p class="hint">پەنجەی ل سەر مۆهرێ بدە دا ڤەبیت</p>
-      <div class="envelope-container" onclick="openEnvelope()">
-        <div class="envelope" id="envelope">
-          <div class="envelope-flap"></div>
-          <div class="wax-seal">L</div>
-          <div class="envelope-to">Lavin</div>
+    <!-- 2: Envelope -->
+    <section class="view" id="v2">
+      <p class="lead" style="margin-bottom: 18px;">پەنجەی ل سەر مۆهرێ بدە دا ڤەبیت</p>
+      <div class="env-wrap" onclick="openEnv()">
+        <div class="env" id="env">
+          <div class="env-flap"></div>
+          <div class="seal">L</div>
+          <div class="env-name">Lavin</div>
         </div>
       </div>
     </section>
 
-    <!-- Scene 3: Letter -->
-    <section class="scene" id="scene3">
-      <article class="letter-wrapper">
-        <div class="letter-header">
-          <div class="letter-title">سالا نوو پیرۆز، Lavin</div>
-          <div class="letter-date">01 · 01 · 2027</div>
+    <!-- 3: Letter + Voice Wave -->
+    <section class="view" id="v3">
+      <article class="card">
+        <div class="wave-bar">
+          <button class="pill-btn" id="waveBtn" onclick="toggleWave()">PLAY WAVE</button>
+          <div class="bars" id="bars">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
         </div>
 
-        <div class="letter-body" id="letterBody">
-          <p>ئەز هەردەم هزر دکەم کا چ دیاریەکێ بۆ تە بینم، پاشی تێگەهشتم چ تشت نینە هێندەی بوونا تە د ژیانا من دا جوان بیت.</p>
-          <p>تو ئەو کەسی کو رۆژێن ئاسایی دکەیە یادگاری، پێکەنینا تە هەمی ماندیبوونێ دبەت، و دگەل تە هەر جهەکێ ببیتە مال.</p>
-          <p>د ڤێ سالا نوو دا هیڤیدارم هەمی خۆشی و تشتێن جوان د رێکا تە دا بن… و راستیا وێ، هەر تشتەکێ جوان د ژیانا من دا ب ناڤێ تە ڤە گرێدایی یە.</p>
+        <div class="card-copy">
+          <p>ئەم هێشتا ل سەر ئەرزی نەگەهشتینە ئێک؛ تەنێ پەیڤ و دەنگ بووین، لێ هەمان دەمی بەس بوو دا بزانم تو چەند یا پاقژ و جوانی.</p>
+          <p>د ناڤ دەنگێ تە و شێوازێ ئاخفتنا تە دا تشتەکێ زۆر نێزیکی من هەیە — وەکی تو ژ هەمان تێگەهشتن و هەستێ من چێکربی.</p>
+          <p>هیڤیدارم 2027 بۆ تە پڕ بیت ژ ئارامی و پێکەنینێن بێ فشار… و ئەگەر رۆژەکێ قەدەر مە بئینیتە پێش ئێک، دێ هەمان بهایێ خوە یێ بێدەنگ هەبیت.</p>
         </div>
 
-        <div class="letter-footer">
-          <div class="signature">BKG</div>
-          <button class="luxury-btn" style="padding: 9px 22px; font-size: 13px;" onclick="goTo('scene4')">دوماهی</button>
+        <div class="card-foot">
+          <div class="sign">bawer</div>
+          <button class="gold-btn" style="padding: 9px 22px; font-size: 13px;" onclick="go('v4')">بەردەوام بە</button>
         </div>
       </article>
     </section>
 
-    <!-- Scene 4: Final Cosmic -->
-    <section class="scene" id="scene4">
-      <div class="final-box">
-        <div class="orbital-ring">
-          <div class="orbital-dot"></div>
-          <div class="final-name-inner">Lavin</div>
+    <!-- 4: Interactive Flip Cards -->
+    <section class="view" id="v4">
+      <div class="kicker">WHY IT FEELS FAMILIAR</div>
+      <p class="lead" style="margin-bottom: 18px;">پەنجەی ل سەر هەر کارتەکێ بدە دا بهێتە ڤەکرن</p>
+
+      <div class="cards-grid">
+        <div class="flip" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="face">
+              <small>01 · VOICE</small>
+              <p>دەنگێ تە بێی زێدەگۆتن</p>
+            </div>
+            <div class="face back">
+              <small>01 · REVEALED</small>
+              <p>هەندەک کەس ب دەنگەکێ سادە مرۆڤی ئارام دکەن، وەکی تۆ.</p>
+            </div>
+          </div>
         </div>
-        <p class="final-line">د هەمی سالان دا، تۆ جوانترین تشتێ ژیانا منی</p>
-        <div class="final-sub">HAPPY NEW YEAR · 2027 · BKG</div>
-        <button class="replay-btn" onclick="replay()">دووبارە بینە</button>
+
+        <div class="flip" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="face">
+              <small>02 · KINDNESS</small>
+              <p>پاقژی و سادەهیا کەسایەتیێ</p>
+            </div>
+            <div class="face back">
+              <small>02 · REVEALED</small>
+              <p>نەرمیا تە د ئاخفتنێ دا زۆر کێمە د ڤی سەردەمی دا.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="face">
+              <small>03 · MIRROR</small>
+              <p>هەستێ لێکچوونێ</p>
+            </div>
+            <div class="face back">
+              <small>03 · REVEALED</small>
+              <p>هەست دکەم شێوازێ هزرکرنا تە زۆر نێزیکی منە — وەکی هەمان جۆر.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="gold-btn" onclick="go('v5')">فصلێ دوماهیێ</button>
+    </section>
+
+    <!-- 5: Final Sky + Tap Secrets -->
+    <section class="view" id="v5">
+      <div class="final">
+        <div class="halo">
+          <div class="halo-dot"></div>
+          <div class="halo-name">Lavin</div>
+        </div>
+        <p class="lead" style="margin-bottom: 10px;">بێی دیتن ژی، هەندەک کەس جهێ خوە د دلێ مرۆڤی دا دگرن</p>
+
+        <div class="secrets">
+          <button class="secret-chip" onclick="revealChip(this, 'هەردەم ب خێر بی')">★ 01</button>
+          <button class="secret-chip" onclick="revealChip(this, 'سالا 2027 یا تە بیت')">★ 02</button>
+          <button class="secret-chip" onclick="revealChip(this, 'bawer')">★ 03</button>
+        </div>
+
+        <button class="pill-btn" onclick="resetExperience()">RESTART</button>
       </div>
     </section>
   </main>
 
   <script>
-    // Subtle Animated Starfield
-    const canvas = document.getElementById('starfield');
+    // Interactive starfield + cursor glow
+    const canvas = document.getElementById('sky');
     const ctx = canvas.getContext('2d');
     let stars = [];
+    const pointer = { x: -999, y: -999 };
 
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      stars = Array.from({ length: Math.min(130, Math.floor((canvas.width * canvas.height) / 9000)) }, () => ({
+      stars = Array.from({ length: Math.min(170, Math.floor((canvas.width * canvas.height) / 7800)) }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: Math.random() * 1.3 + 0.2,
-        a: Math.random() * 0.7 + 0.15,
-        speed: Math.random() * 0.008 + 0.002,
-        phase: Math.random() * Math.PI * 2,
-        gold: Math.random() > 0.72
+        r: Math.random() * 1.3 + 0.25,
+        a: Math.random() * 0.7 + 0.14,
+        v: Math.random() * 0.006 + 0.002,
+        p: Math.random() * Math.PI * 2,
+        gold: Math.random() > 0.75
       }));
     }
 
-    function drawStars(t) {
+    function draw(t) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const s of stars) {
-        const twinkle = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+        const dx = s.x - pointer.x;
+        const dy = s.y - pointer.y;
+        const near = Math.hypot(dx, dy) < 120 ? 1.45 : 1;
+        const pulse = 0.55 + 0.45 * Math.sin(t * s.v + s.p);
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.r * near, 0, Math.PI * 2);
         ctx.fillStyle = s.gold
-          ? `rgba(217, 184, 122, ${s.a * twinkle})`
-          : `rgba(243, 240, 234, ${s.a * twinkle})`;
+          ? `rgba(226, 194, 133, ${Math.min(1, s.a * pulse * near)})`
+          : `rgba(245, 242, 236, ${Math.min(1, s.a * pulse * near)})`;
         ctx.fill();
       }
-      requestAnimationFrame(drawStars);
+      requestAnimationFrame(draw);
     }
 
     window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
     resize();
-    requestAnimationFrame(drawStars);
+    requestAnimationFrame(draw);
 
-    // Scene Navigation
-    function goTo(id) {
-      document.querySelectorAll('.scene').forEach(el => el.classList.remove('active'));
-      const target = document.getElementById(id);
-      target.classList.add('active');
+    // Countdown to 2027
+    const target = new Date('2027-01-01T00:00:00').getTime();
+    function tick() {
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('d').textContent = String(d).padStart(2, '0');
+      document.getElementById('h').textContent = String(h).padStart(2, '0');
+      document.getElementById('m').textContent = String(m).padStart(2, '0');
+      document.getElementById('s').textContent = String(s).padStart(2, '0');
+    }
+    tick();
+    setInterval(tick, 1000);
 
-      if (id === 'scene3') {
-        const paras = document.querySelectorAll('#letterBody p');
-        paras.forEach((p, idx) => {
-          p.classList.remove('show');
-          setTimeout(() => p.classList.add('show'), 350 + idx * 650);
+    // Navigation
+    const ids = ['v1', 'v2', 'v3', 'v4', 'v5'];
+    function go(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      const idx = ids.indexOf(id);
+      document.querySelectorAll('#chapters button').forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    function openEnv() {
+      const env = document.getElementById('env');
+      if (env.classList.contains('open')) return;
+      env.classList.add('open');
+      setTimeout(() => go('v3'), 920);
+    }
+
+    function revealChip(el, text) {
+      el.textContent = text;
+      el.classList.add('open');
+    }
+
+    function resetExperience() {
+      document.getElementById('env').classList.remove('open');
+      go('v1');
+    }
+
+    // Ambient sound + wave sync
+    let audioCtx = null, gainNode = null, soundOn = false;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0;
+        gainNode.connect(audioCtx.destination);
+        [196, 293.66, 392].forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          g.gain.value = 0.03 / (i + 1);
+          osc.connect(g);
+          g.connect(gainNode);
+          osc.start();
         });
       }
     }
 
-    function openEnvelope() {
-      const env = document.getElementById('envelope');
-      if (env.classList.contains('open')) return;
-      env.classList.add('open');
-      setTimeout(() => goTo('scene3'), 950);
+    function toggleSound() {
+      ensureAudio();
+      audioCtx.resume();
+      const btn = document.getElementById('soundBtn');
+      soundOn = !soundOn;
+      gainNode.gain.setTargetAtTime(soundOn ? 0.65 : 0, audioCtx.currentTime, 0.7);
+      btn.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
     }
 
-    function replay() {
-      document.getElementById('envelope').classList.remove('open');
-      goTo('scene1');
+    function toggleWave() {
+      const bars = document.getElementById('bars');
+      const btn = document.getElementById('waveBtn');
+      const live = bars.classList.toggle('live');
+      btn.textContent = live ? 'PAUSE WAVE' : 'PLAY WAVE';
+      if (live && !soundOn) toggleSound();
     }
   </script>
 </body>
